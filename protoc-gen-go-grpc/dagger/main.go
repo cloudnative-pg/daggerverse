@@ -77,7 +77,8 @@ func (m *ProtocGenGoGRPC) Container() *dagger.Container {
 	return m.Ctr
 }
 
-// Run runs protoc on proto files, returning the generated go files as a directory.
+// Run runs protoc on every *.proto file found (recursively) under protoPath,
+// returning the generated go files as a directory.
 //
 //	Example: dagger call run --source . \
 //	    --go-opt module=github.com/cloudnative-pg/cnpg-i \
@@ -87,7 +88,7 @@ func (m *ProtocGenGoGRPC) Run(
 	ctx context.Context,
 	// The source directory.
 	source *dagger.Directory,
-	// The path to the proto files, relative to the source directory.
+	// The directory containing the proto files, relative to the source directory.
 	protoPath string,
 	// go_opt flag to pass to protoc.
 	goOpt string,
@@ -99,7 +100,7 @@ func (m *ProtocGenGoGRPC) Run(
 	args = append(args, fmt.Sprintf("--go_opt=%v", goOpt))
 	args = append(args, "--go-grpc_out=/out/")
 	args = append(args, fmt.Sprintf("--go-grpc_opt=%v", goGRPCOpt))
-	protos, err := source.Directory(protoPath).Entries(ctx)
+	protos, err := source.Directory(protoPath).Glob(ctx, "**/*.proto")
 	if err != nil {
 		return nil, err
 	}
