@@ -2,33 +2,55 @@
 
 package main
 
-import "dagger/uncommitted/internal/dagger"
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
 
-type Uncommitted struct {
-	// +private
-	Ctr *dagger.Container
-}
+	"dagger/uncommitted/internal/dagger"
+)
 
-func New(
-	// Python image to use.
-	// +optional
-	// renovate image: datasource=docker depName=python versioning=docker
-	// +default="python:3.15.2-alpine"
-	Image string,
-) *Uncommitted {
-	return &Uncommitted{
-		Ctr: dag.Container().From(Image).
-			WithExec([]string{"apk", "add", "git"}).
-			WithExec([]string{"pip", "install", "setuptools==81.0.0", "check-uncommitted-git-changes"}),
-	}
-}
+type Uncommitted struct{}
 
-// CheckUncommitted runs check_uncommitted_git_changes
+// CheckUncommitted fails if the git repository in source has new, modified
+// or removed files that are not ignored
 //
 // Example usage: dagger call check-uncommitted --source /path/to/your/repo
-func (m *Uncommitted) CheckUncommitted(source *dagger.Directory) *dagger.Container {
-	return m.Ctr.
-		WithMountedDirectory("/src", source).
-		WithWorkdir("/src").
-		WithExec([]string{"check_uncommitted_git_changes"})
+func (m *Uncommitted) CheckUncommitted(ctx context.Context, source *dagger.Directory) error {
+	changes := source.AsGit().Uncommitted()
+
+	empty, err := changes.IsEmpty(ctx)
+	if err != nil {
+		return err
+	}
+	if empty {
+		return nil
+	}
+
+	added, err := changes.AddedPaths(ctx)
+	if err != nil {
+		return err
+	}
+	modified, err := changes.ModifiedPaths(ctx)
+	if err != nil {
+		return err
+	}
+	removed, err := changes.RemovedPaths(ctx)
+	if err != nil {
+		return err
+	}
+
+	var b strings.Builder
+	b.WriteString("uncommitted changes found:")
+	for _, p := range added {
+		fmt.Fprintf(&b, "\n  added: %s", p)
+	}
+	for _, p := range modified {
+		fmt.Fprintf(&b, "\n  modified: %s", p)
+	}
+	for _, p := range removed {
+		fmt.Fprintf(&b, "\n  removed: %s", p)
+	}
+	return errors.New(b.String())
 }
