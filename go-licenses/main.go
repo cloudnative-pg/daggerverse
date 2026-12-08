@@ -38,7 +38,7 @@ func New(
 	goLicensesVersion string,
 // +optional
 // renovate image: datasource=docker depName=golang versioning=docker
-// +default="golang:1.27.4-alpine"
+// +default="golang:1.27.5-alpine"
 	goImage string,
 // +optional
 	ctr *dagger.Container,
