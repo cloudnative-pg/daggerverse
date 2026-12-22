@@ -1,0 +1,6 @@
+name = "protoc-gen-doc"
+engineVersion = "v1.0.0"
+source = "dagger"
+
+[runtime]
+source = "go"

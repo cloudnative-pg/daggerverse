@@ -1,7 +1,0 @@
-{
-  "name": "crd-ref-docs",
-  "engineVersion": "v1.0.0",
-  "sdk": {
-    "source": "go"
-  }
-}

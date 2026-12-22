@@ -1,8 +1,0 @@
-{
-  "name": "protoc-gen-doc",
-  "engineVersion": "v1.0.0",
-  "sdk": {
-    "source": "go"
-  },
-  "source": "dagger"
-}

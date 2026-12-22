@@ -32,10 +32,10 @@
     {
       customType: 'regex',
       managerFilePatterns: [
-        '/(^.*dagger\\.json$)/',
+        '/(^.*dagger-module\\.toml$)/',
       ],
       matchStrings: [
-        '"engineVersion": "(?<currentValue>.+?)"',
+        'engineVersion = "(?<currentValue>.+?)"',
       ],
       datasourceTemplate: 'github-tags',
       depNameTemplate: 'dagger/dagger',

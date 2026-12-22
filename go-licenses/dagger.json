@@ -1,7 +1,0 @@
-{
-  "name": "go-licenses",
-  "engineVersion": "v1.0.0",
-  "sdk": {
-    "source": "go"
-  }
-}
