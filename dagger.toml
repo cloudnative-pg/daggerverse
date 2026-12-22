@@ -1,0 +1,32 @@
+[modules.dagger-go-sdk]
+source = "github.com/dagger/go-sdk@v1.16.0"
+
+[sdks.go]
+module = "dagger-go-sdk"
+
+[sdks.go.scopes.commitlint]
+is-module = true
+
+[sdks.go.scopes.controller-gen]
+is-module = true
+
+[sdks.go.scopes.crd-ref-docs]
+is-module = true
+
+[sdks.go.scopes.go-licenses]
+is-module = true
+
+[sdks.go.scopes.protoc-gen-doc]
+is-module = true
+
+[sdks.go.scopes.protoc-gen-go-grpc]
+is-module = true
+
+[sdks.go.scopes.protolint]
+is-module = true
+
+[sdks.go.scopes.spellcheck]
+is-module = true
+
+[sdks.go.scopes.uncommitted]
+is-module = true

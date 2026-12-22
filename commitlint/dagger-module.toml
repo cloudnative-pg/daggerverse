@@ -1,0 +1,7 @@
+name = "commitlint"
+engineVersion = "v1.0.0"
+source = "dagger"
+disableDefaultFunctionCaching = true
+
+[runtime]
+source = "go"
