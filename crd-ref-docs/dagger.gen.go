@@ -367,22 +367,22 @@ func invoke(ctx context.Context, parentJSON []byte, parentName string, fnName st
 					WithFunction(
 						dag.Function("Generate",
 							dag.TypeDef().WithObject("Container")).
-							WithSourceMap(dag.SourceMap("main.go", 55, 1)).
-							WithArg("src", dag.TypeDef().WithObject("Directory"), dagger.FunctionWithArgOpts{Description: "The directory of the sources", SourceMap: dag.SourceMap("main.go", 58, 2)}).
-							WithArg("sourcePath", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind), dagger.FunctionWithArgOpts{Description: "The path of the CRD files, relative to the source directory.", SourceMap: dag.SourceMap("main.go", 60, 2)}).
-							WithArg("configFile", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "The path of the config file, relative to the source directory.", SourceMap: dag.SourceMap("main.go", 63, 2)}).
-							WithArg("templatesDir", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "The path of the template director, relative to the source directory.", SourceMap: dag.SourceMap("main.go", 66, 2)}).
-							WithArg("renderer", dag.TypeDef().WithEnum("Renderer").WithOptional(true), dagger.FunctionWithArgOpts{Description: "The renderer for the generated documentation.", SourceMap: dag.SourceMap("main.go", 70, 2), DefaultValue: dagger.JSON("\"Asciidoc\"")}).
-							WithArg("outputMode", dag.TypeDef().WithEnum("OutputMode").WithOptional(true), dagger.FunctionWithArgOpts{Description: "The output mode for the generated documentation.", SourceMap: dag.SourceMap("main.go", 74, 2), DefaultValue: dagger.JSON("\"Single\"")}).
-							WithArg("logLevel", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "Log level.", SourceMap: dag.SourceMap("main.go", 78, 2), DefaultValue: dagger.JSON("\"INFO\"")}).
-							WithArg("maxDepth", dag.TypeDef().WithKind(dagger.TypeDefKindIntegerKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "Maximum recursion level for type discovery.", SourceMap: dag.SourceMap("main.go", 82, 2), DefaultValue: dagger.JSON("10")}).
-							WithArg("outputPath", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "Output path for the generated documentation.", SourceMap: dag.SourceMap("main.go", 85, 2)})).
+							WithSourceMap(dag.SourceMap("main.go", 56, 1)).
+							WithArg("src", dag.TypeDef().WithObject("Directory"), dagger.FunctionWithArgOpts{Description: "The directory of the sources", SourceMap: dag.SourceMap("main.go", 59, 2)}).
+							WithArg("sourcePath", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind), dagger.FunctionWithArgOpts{Description: "The path of the CRD files, relative to the source directory.", SourceMap: dag.SourceMap("main.go", 61, 2)}).
+							WithArg("configFile", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "The path of the config file, relative to the source directory.", SourceMap: dag.SourceMap("main.go", 64, 2)}).
+							WithArg("templatesDir", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "The path of the template director, relative to the source directory.", SourceMap: dag.SourceMap("main.go", 67, 2)}).
+							WithArg("renderer", dag.TypeDef().WithEnum("Renderer").WithOptional(true), dagger.FunctionWithArgOpts{Description: "The renderer for the generated documentation.", SourceMap: dag.SourceMap("main.go", 71, 2), DefaultValue: dagger.JSON("\"Asciidoc\"")}).
+							WithArg("outputMode", dag.TypeDef().WithEnum("OutputMode").WithOptional(true), dagger.FunctionWithArgOpts{Description: "The output mode for the generated documentation.", SourceMap: dag.SourceMap("main.go", 75, 2), DefaultValue: dagger.JSON("\"Single\"")}).
+							WithArg("logLevel", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "Log level.", SourceMap: dag.SourceMap("main.go", 79, 2), DefaultValue: dagger.JSON("\"INFO\"")}).
+							WithArg("maxDepth", dag.TypeDef().WithKind(dagger.TypeDefKindIntegerKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "Maximum recursion level for type discovery.", SourceMap: dag.SourceMap("main.go", 83, 2), DefaultValue: dagger.JSON("10")}).
+							WithArg("outputPath", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "Output path for the generated documentation.", SourceMap: dag.SourceMap("main.go", 86, 2)})).
 					WithConstructor(
 						dag.Function("New",
 							dag.TypeDef().WithObject("CrdRefDocs")).
 							WithSourceMap(dag.SourceMap("main.go", 35, 1)).
 							WithArg("Image", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "Go image to use.\nrenovate image: datasource=docker depName=golang versioning=docker", SourceMap: dag.SourceMap("main.go", 41, 2), DefaultValue: dagger.JSON("\"golang:1.27.5-alpine\"")}).
-							WithArg("Version", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "CrdRefDocs version to use.", SourceMap: dag.SourceMap("main.go", 45, 2), DefaultValue: dagger.JSON("\"master\"")}))).
+							WithArg("Version", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "CrdRefDocs version to use.\nrenovate: datasource=github-tags depName=elastic/crd-ref-docs versioning=semver", SourceMap: dag.SourceMap("main.go", 46, 2), DefaultValue: dagger.JSON("\"v0.3.0\"")}))).
 			WithEnum(
 				dag.TypeDef().WithEnum("Renderer", dagger.TypeDefWithEnumOpts{SourceMap: dag.SourceMap("main.go", 17, 6)}).
 					WithEnumMember("Asciidoc", dagger.TypeDefWithEnumMemberOpts{Value: "asciidoctor", Description: "Asciidoc is the Asciidoc renderer.", SourceMap: dag.SourceMap("main.go", 21, 2)}).
