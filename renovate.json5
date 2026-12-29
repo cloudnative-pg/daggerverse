@@ -9,6 +9,11 @@
     ':automergeMinor',
   ],
   prConcurrentLimit: 5,
+  // The Dagger workflow pushes regenerated files to Renovate branches.
+  // Without this, Renovate would treat those branches as manually edited.
+  gitIgnoredAuthors: [
+    'cnpg-bot@users.noreply.github.com',
+  ],
   ignorePaths: [
     'docs/**',
     'pkg/**/*.pb.go',
@@ -39,6 +44,26 @@
       ],
       datasourceTemplate: 'github-tags',
       depNameTemplate: 'dagger/dagger',
+    },
+    {
+      customType: 'regex',
+      managerFilePatterns: [
+        '/(^|/)dagger\\.toml$/',
+      ],
+      matchStrings: [
+        'source = "github\\.com/(?<depName>[^@"]+)@(?<currentValue>[^"]+)"',
+      ],
+      datasourceTemplate: 'github-tags',
+    },
+  ],
+  packageRules: [
+    {
+      matchDepNames: [
+        'dagger/dagger',
+        'dagger/go-sdk',
+      ],
+      groupName: 'dagger',
+      automerge: false,
     },
   ],
   gomod: {
