@@ -207,14 +207,14 @@ func invoke(ctx context.Context, parentJSON []byte, parentName string, fnName st
 					panic(fmt.Errorf("%s: %w", "failed to unmarshal input arg goOpt", err))
 				}
 			}
-			var goGrpcopt string
-			if inputArgs["goGRPCOpt"] != nil {
-				err = json.Unmarshal([]byte(inputArgs["goGRPCOpt"]), &goGrpcopt)
+			var goGrpcOpt string
+			if inputArgs["goGrpcOpt"] != nil {
+				err = json.Unmarshal([]byte(inputArgs["goGrpcOpt"]), &goGrpcOpt)
 				if err != nil {
-					panic(fmt.Errorf("%s: %w", "failed to unmarshal input arg goGRPCOpt", err))
+					panic(fmt.Errorf("%s: %w", "failed to unmarshal input arg goGrpcOpt", err))
 				}
 			}
-			return (*ProtocGenGoGRPC).Run(&parent, ctx, source, protoPath, goOpt, goGrpcopt)
+			return (*ProtocGenGoGRPC).Run(&parent, ctx, source, protoPath, goOpt, goGrpcOpt)
 		case "":
 			var parent ProtocGenGoGRPC
 			err = json.Unmarshal(parentJSON, &parent)
@@ -266,12 +266,12 @@ func invoke(ctx context.Context, parentJSON []byte, parentName string, fnName st
 					WithFunction(
 						dag.Function("Run",
 							dag.TypeDef().WithObject("Directory")).
-							WithDescription("Run runs protoc on every *.proto file found (recursively) under protoPath,\nreturning the generated go files as a directory.\n\n\tExample: dagger call run --source . \\\n\t    --go-opt module=github.com/cloudnative-pg/cnpg-i \\\n\t    --go-grpcopt module=github.com/cloudnative-pg/cnpg-i \\\n\t    --proto-path proto -o .").
+							WithDescription("Run runs protoc on every *.proto file found (recursively) under protoPath,\nreturning the generated go files as a directory.\n\n\tExample: dagger call run --source . \\\n\t    --go-opt module=github.com/cloudnative-pg/cnpg-i \\\n\t    --go-grpc-opt module=github.com/cloudnative-pg/cnpg-i \\\n\t    --proto-path proto -o .").
 							WithSourceMap(dag.SourceMap("main.go", 87, 1)).
 							WithArg("source", dag.TypeDef().WithObject("Directory"), dagger.FunctionWithArgOpts{Description: "The source directory.", SourceMap: dag.SourceMap("main.go", 90, 2)}).
 							WithArg("protoPath", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind), dagger.FunctionWithArgOpts{Description: "The directory containing the proto files, relative to the source directory.", SourceMap: dag.SourceMap("main.go", 92, 2)}).
 							WithArg("goOpt", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind), dagger.FunctionWithArgOpts{Description: "go_opt flag to pass to protoc.", SourceMap: dag.SourceMap("main.go", 94, 2)}).
-							WithArg("goGRPCOpt", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind), dagger.FunctionWithArgOpts{Description: "go-grpc_opt flag to pass to protoc.", SourceMap: dag.SourceMap("main.go", 96, 2)})).
+							WithArg("goGrpcOpt", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind), dagger.FunctionWithArgOpts{Description: "go-grpc_opt flag to pass to protoc.", SourceMap: dag.SourceMap("main.go", 96, 2)})).
 					WithConstructor(
 						dag.Function("New",
 							dag.TypeDef().WithObject("ProtocGenGoGRPC")).

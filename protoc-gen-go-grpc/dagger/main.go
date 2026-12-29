@@ -19,22 +19,22 @@ type ProtocGenGoGRPC struct {
 
 func New(
 	ctx context.Context,
-// Custom image to use to run protoc.
-// +optional
-// renovate image: datasource=docker depName=golang versioning=docker
-// +default="golang:1.27.5-bookworm"
+	// Custom image to use to run protoc.
+	// +optional
+	// renovate image: datasource=docker depName=golang versioning=docker
+	// +default="golang:1.27.5-bookworm"
 	goImage string,
-// +optional
-// renovate: datasource=github-tags depName=protocolbuffers/protobuf versioning="regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)$"
-// +default="v37.1"
+	// +optional
+	// renovate: datasource=github-tags depName=protocolbuffers/protobuf versioning="regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)$"
+	// +default="v37.1"
 	protobufVersion string,
-// +optional
-// renovate: datasource=go depName=google.golang.org/protobuf/cmd/protoc-gen-go versioning=semver
-// +default="v1.36.12"
+	// +optional
+	// renovate: datasource=go depName=google.golang.org/protobuf/cmd/protoc-gen-go versioning=semver
+	// +default="v1.36.12"
 	protocGenGoVersion string,
-// +optional
-// renovate: datasource=go depName=google.golang.org/grpc/cmd/protoc-gen-go-grpc versioning=semver
-// +default="v1.6.2"
+	// +optional
+	// renovate: datasource=go depName=google.golang.org/grpc/cmd/protoc-gen-go-grpc versioning=semver
+	// +default="v1.6.2"
 	protocGenGoGRPCVersion string,
 ) (*ProtocGenGoGRPC, error) {
 	architecturesMap := map[string]string{
@@ -82,7 +82,7 @@ func (m *ProtocGenGoGRPC) Container() *dagger.Container {
 //
 //	Example: dagger call run --source . \
 //	    --go-opt module=github.com/cloudnative-pg/cnpg-i \
-//	    --go-grpcopt module=github.com/cloudnative-pg/cnpg-i \
+//	    --go-grpc-opt module=github.com/cloudnative-pg/cnpg-i \
 //	    --proto-path proto -o .
 func (m *ProtocGenGoGRPC) Run(
 	ctx context.Context,
@@ -93,13 +93,13 @@ func (m *ProtocGenGoGRPC) Run(
 	// go_opt flag to pass to protoc.
 	goOpt string,
 	// go-grpc_opt flag to pass to protoc.
-	goGRPCOpt string,
+	goGrpcOpt string,
 ) (*dagger.Directory, error) {
 	args := []string{"/usr/local/bin/protoc"}
 	args = append(args, "--go_out=/out/")
 	args = append(args, fmt.Sprintf("--go_opt=%v", goOpt))
 	args = append(args, "--go-grpc_out=/out/")
-	args = append(args, fmt.Sprintf("--go-grpc_opt=%v", goGRPCOpt))
+	args = append(args, fmt.Sprintf("--go-grpc_opt=%v", goGrpcOpt))
 	protos, err := source.Directory(protoPath).Glob(ctx, "**/*.proto")
 	if err != nil {
 		return nil, err
