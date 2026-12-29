@@ -1,0 +1,65 @@
+name: Dagger
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # renovate: datasource=github-tags depName=dagger/dagger
+  DAGGER_VERSION: v1.0.0
+
+jobs:
+  # Dagger loads the committed generated files, so a version bump in a
+  # +default comment has no effect until they are regenerated.
+  regenerate:
+    if: github.event.pull_request.user.login == 'renovate[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          # Pushes made with GITHUB_TOKEN do not trigger the checks again.
+          token: ${{ secrets.REPO_PAT }}
+
+      - name: Install Dagger
+        uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
+        with:
+          version: ${{ env.DAGGER_VERSION }}
+
+      - name: Regenerate files
+        run: dagger --progress plain generate -y
+
+      - name: Commit and push
+        uses: EndBug/add-and-commit@cc9c08ba6c8df3b93a8f2db63e89b98368ae2ae8 # v11.1.1
+        with:
+          author_name: cnpg-bot
+          author_email: cnpg-bot@users.noreply.github.com
+          committer_name: cnpg-bot
+          committer_email: cnpg-bot@users.noreply.github.com
+          message: 'chore: regenerate Dagger files'
+          commit: --signoff
+
+  generated-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Dagger
+        uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
+        with:
+          version: ${{ env.DAGGER_VERSION }}
+
+      - name: Check that generated files are up to date
+        run: dagger --progress plain check --generated=true
