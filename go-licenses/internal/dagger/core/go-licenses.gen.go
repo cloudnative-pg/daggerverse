@@ -40,9 +40,13 @@ type GoLicensesGoLicensesOpts struct {
 	Args []string
 	// Environment variables for go-licenses, as KEY=VALUE. They are set after
 	// go-licenses is installed, so GOOS and GOARCH only affect the analysis.
-	Env []string
+	EnvVars []string
 }
 
+// GoLicenses runs go-licenses on the source directory, returning the resulting
+// container.
+//
+// Example usage: dagger call go-licenses --source /path/to/your/repo --args check,./... --env-vars GOOS=linux,GOARCH=arm64 stdout
 func (r *GoLicenses) GoLicenses(source *Directory, opts ...GoLicensesGoLicensesOpts) *Container {
 	assertNotNil("source", source)
 	q := r.query.Select("goLicenses")
@@ -51,9 +55,9 @@ func (r *GoLicenses) GoLicenses(source *Directory, opts ...GoLicensesGoLicensesO
 		if !querybuilder.IsZeroValue(opts[i].Args) {
 			q = q.Arg("args", opts[i].Args)
 		}
-		// `env` optional argument
-		if !querybuilder.IsZeroValue(opts[i].Env) {
-			q = q.Arg("env", opts[i].Env)
+		// `envVars` optional argument
+		if !querybuilder.IsZeroValue(opts[i].EnvVars) {
+			q = q.Arg("envVars", opts[i].EnvVars)
 		}
 	}
 	q = q.Arg("source", source)

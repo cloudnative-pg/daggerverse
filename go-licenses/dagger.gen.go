@@ -193,14 +193,14 @@ func invoke(ctx context.Context, parentJSON []byte, parentName string, fnName st
 					panic(fmt.Errorf("%s: %w", "failed to unmarshal input arg args", err))
 				}
 			}
-			var env []string
-			if inputArgs["env"] != nil {
-				err = json.Unmarshal([]byte(inputArgs["env"]), &env)
+			var envVars []string
+			if inputArgs["envVars"] != nil {
+				err = json.Unmarshal([]byte(inputArgs["envVars"]), &envVars)
 				if err != nil {
-					panic(fmt.Errorf("%s: %w", "failed to unmarshal input arg env", err))
+					panic(fmt.Errorf("%s: %w", "failed to unmarshal input arg envVars", err))
 				}
 			}
-			return (*GoLicenses).GoLicenses(&parent, ctx, source, args, env)
+			return (*GoLicenses).GoLicenses(&parent, ctx, source, args, envVars)
 		case "":
 			var parent GoLicenses
 			err = json.Unmarshal(parentJSON, &parent)
@@ -234,23 +234,24 @@ func invoke(ctx context.Context, parentJSON []byte, parentName string, fnName st
 		}
 	case "":
 		return dag.Module().
-			WithDescription("A generated module for GoLicenses functions\n\nThis module has been generated via dagger init and serves as a reference to\nbasic module structure as you get started with Dagger.\n\nTwo functions have been pre-created. You can modify, delete, or add to them,\nas needed. They demonstrate usage of arguments and return types using simple\necho and grep commands. The functions can be called from the dagger CLI or\nfrom one of the SDKs.\n\nThe first line in this comment block is a short description line and the\nrest is a long description with more detail on the module's purpose or usage,\nif appropriate. All modules should have a short description.\n").
+			WithDescription("A Dagger module to check and report the licenses of Go dependencies using the go-licenses tool\n").
 			WithObject(
-				dag.TypeDef().WithObject("GoLicenses", dagger.TypeDefWithObjectOpts{SourceMap: dag.SourceMap("main.go", 28, 6)}).
+				dag.TypeDef().WithObject("GoLicenses", dagger.TypeDefWithObjectOpts{SourceMap: dag.SourceMap("main.go", 16, 6)}).
 					WithFunction(
 						dag.Function("GoLicenses",
 							dag.TypeDef().WithObject("Container")).
-							WithSourceMap(dag.SourceMap("main.go", 58, 1)).
-							WithArg("source", dag.TypeDef().WithObject("Directory"), dagger.FunctionWithArgOpts{Description: "The directory of the repository.", SourceMap: dag.SourceMap("main.go", 61, 2)}).
-							WithArg("args", dag.TypeDef().WithListOf(dag.TypeDef().WithKind(dagger.TypeDefKindStringKind)).WithOptional(true), dagger.FunctionWithArgOpts{Description: "A list of arguments to pass to go-licenses.", SourceMap: dag.SourceMap("main.go", 64, 2)}).
-							WithArg("env", dag.TypeDef().WithListOf(dag.TypeDef().WithKind(dagger.TypeDefKindStringKind)).WithOptional(true), dagger.FunctionWithArgOpts{Description: "Environment variables for go-licenses, as KEY=VALUE. They are set after\ngo-licenses is installed, so GOOS and GOARCH only affect the analysis.", SourceMap: dag.SourceMap("main.go", 68, 2)})).
+							WithDescription("GoLicenses runs go-licenses on the source directory, returning the resulting\ncontainer.\n\nExample usage: dagger call go-licenses --source /path/to/your/repo --args check,./... --env-vars GOOS=linux,GOARCH=arm64 stdout").
+							WithSourceMap(dag.SourceMap("main.go", 50, 1)).
+							WithArg("source", dag.TypeDef().WithObject("Directory"), dagger.FunctionWithArgOpts{Description: "The directory of the repository.", SourceMap: dag.SourceMap("main.go", 53, 2)}).
+							WithArg("args", dag.TypeDef().WithListOf(dag.TypeDef().WithKind(dagger.TypeDefKindStringKind)).WithOptional(true), dagger.FunctionWithArgOpts{Description: "A list of arguments to pass to go-licenses.", SourceMap: dag.SourceMap("main.go", 56, 2)}).
+							WithArg("envVars", dag.TypeDef().WithListOf(dag.TypeDef().WithKind(dagger.TypeDefKindStringKind)).WithOptional(true), dagger.FunctionWithArgOpts{Description: "Environment variables for go-licenses, as KEY=VALUE. They are set after\ngo-licenses is installed, so GOOS and GOARCH only affect the analysis.", SourceMap: dag.SourceMap("main.go", 60, 2)})).
 					WithConstructor(
 						dag.Function("New",
 							dag.TypeDef().WithObject("GoLicenses")).
-							WithSourceMap(dag.SourceMap("main.go", 33, 1)).
-							WithArg("goLicensesVersion", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "GoLicenses to use.\nrenovate: datasource=github-tags depName=google/go-licenses versioning=semver", SourceMap: dag.SourceMap("main.go", 38, 2), DefaultValue: dagger.JSON("\"2.0.1\"")}).
-							WithArg("goImage", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "renovate image: datasource=docker depName=golang versioning=docker", SourceMap: dag.SourceMap("main.go", 42, 2), DefaultValue: dagger.JSON("\"golang:1.27.5-alpine\"")}).
-							WithArg("ctr", dag.TypeDef().WithObject("Container").WithOptional(true), dagger.FunctionWithArgOpts{SourceMap: dag.SourceMap("main.go", 44, 2)}))), nil
+							WithSourceMap(dag.SourceMap("main.go", 21, 1)).
+							WithArg("goLicensesVersion", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "GoLicenses to use.\nrenovate: datasource=github-tags depName=google/go-licenses versioning=semver", SourceMap: dag.SourceMap("main.go", 26, 2), DefaultValue: dagger.JSON("\"2.0.1\"")}).
+							WithArg("goImage", dag.TypeDef().WithKind(dagger.TypeDefKindStringKind).WithOptional(true), dagger.FunctionWithArgOpts{Description: "renovate image: datasource=docker depName=golang versioning=docker", SourceMap: dag.SourceMap("main.go", 30, 2), DefaultValue: dagger.JSON("\"golang:1.27.5-alpine\"")}).
+							WithArg("ctr", dag.TypeDef().WithObject("Container").WithOptional(true), dagger.FunctionWithArgOpts{SourceMap: dag.SourceMap("main.go", 32, 2)}))), nil
 	default:
 		return nil, fmt.Errorf("unknown object %s", parentName)
 	}
