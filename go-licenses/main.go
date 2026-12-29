@@ -1,16 +1,4 @@
-// A generated module for GoLicenses functions
-//
-// This module has been generated via dagger init and serves as a reference to
-// basic module structure as you get started with Dagger.
-//
-// Two functions have been pre-created. You can modify, delete, or add to them,
-// as needed. They demonstrate usage of arguments and return types using simple
-// echo and grep commands. The functions can be called from the dagger CLI or
-// from one of the SDKs.
-//
-// The first line in this comment block is a short description line and the
-// rest is a long description with more detail on the module's purpose or usage,
-// if appropriate. All modules should have a short description.
+// A Dagger module to check and report the licenses of Go dependencies using the go-licenses tool
 
 package main
 
@@ -31,16 +19,16 @@ type GoLicenses struct {
 }
 
 func New(
-// GoLicenses to use.
-// +optional
-// renovate: datasource=github-tags depName=google/go-licenses versioning=semver
-// +default="2.0.1"
+	// GoLicenses to use.
+	// +optional
+	// renovate: datasource=github-tags depName=google/go-licenses versioning=semver
+	// +default="2.0.1"
 	goLicensesVersion string,
-// +optional
-// renovate image: datasource=docker depName=golang versioning=docker
-// +default="golang:1.27.5-alpine"
+	// +optional
+	// renovate image: datasource=docker depName=golang versioning=docker
+	// +default="golang:1.27.5-alpine"
 	goImage string,
-// +optional
+	// +optional
 	ctr *dagger.Container,
 ) *GoLicenses {
 	if ctr != nil {
@@ -55,22 +43,26 @@ func New(
 	}
 }
 
+// GoLicenses runs go-licenses on the source directory, returning the resulting
+// container.
+//
+// Example usage: dagger call go-licenses --source /path/to/your/repo --args check,./... --env-vars GOOS=linux,GOARCH=arm64 stdout
 func (m *GoLicenses) GoLicenses(
 	ctx context.Context,
-// The directory of the repository.
+	// The directory of the repository.
 	source *dagger.Directory,
-// +optional
-// A list of arguments to pass to go-licenses.
+	// +optional
+	// A list of arguments to pass to go-licenses.
 	args []string,
-// +optional
-// Environment variables for go-licenses, as KEY=VALUE. They are set after
-// go-licenses is installed, so GOOS and GOARCH only affect the analysis.
-	env []string,
+	// +optional
+	// Environment variables for go-licenses, as KEY=VALUE. They are set after
+	// go-licenses is installed, so GOOS and GOARCH only affect the analysis.
+	envVars []string,
 ) (*dagger.Container, error) {
 	ctr := m.Ctr.
 		WithMountedDirectory("/src", source).
 		WithWorkdir("/src")
-	for _, e := range env {
+	for _, e := range envVars {
 		k, v, ok := strings.Cut(e, "=")
 		if !ok || !envKeyRegexp.MatchString(k) {
 			return nil, fmt.Errorf("invalid env %q, want KEY=VALUE", e)
