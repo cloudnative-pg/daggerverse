@@ -41,7 +41,8 @@ func New(
 	Image string,
 // CrdRefDocs version to use.
 // +optional
-// +default="master"
+// renovate: datasource=github-tags depName=elastic/crd-ref-docs versioning=semver
+// +default="v0.3.0"
 	Version string,
 ) *CrdRefDocs {
 	ctr := dag.Container().From(Image).

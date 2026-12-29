@@ -166,8 +166,9 @@ type CrdRefDocsOpts struct {
 	// Default: "golang:1.27.5-alpine"
 	Image string
 	// CrdRefDocs version to use.
+	// renovate: datasource=github-tags depName=elastic/crd-ref-docs versioning=semver
 	//
-	// Default: "master"
+	// Default: "v0.3.0"
 	Version string
 }
 
