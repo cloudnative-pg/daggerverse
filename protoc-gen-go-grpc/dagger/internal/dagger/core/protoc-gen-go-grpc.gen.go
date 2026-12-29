@@ -104,15 +104,15 @@ func (r *ProtocGenGoGRPC) UnmarshalJSON(bs []byte) error {
 //
 //	Example: dagger call run --source . \
 //	    --go-opt module=github.com/cloudnative-pg/cnpg-i \
-//	    --go-grpcopt module=github.com/cloudnative-pg/cnpg-i \
+//	    --go-grpc-opt module=github.com/cloudnative-pg/cnpg-i \
 //	    --proto-path proto -o .
-func (r *ProtocGenGoGRPC) Run(source *Directory, protoPath string, goOpt string, goGrpcopt string) *Directory {
+func (r *ProtocGenGoGRPC) Run(source *Directory, protoPath string, goOpt string, goGrpcOpt string) *Directory {
 	assertNotNil("source", source)
 	q := r.query.Select("run")
 	q = q.Arg("source", source)
 	q = q.Arg("protoPath", protoPath)
 	q = q.Arg("goOpt", goOpt)
-	q = q.Arg("goGrpcopt", goGrpcopt)
+	q = q.Arg("goGrpcOpt", goGrpcOpt)
 
 	return &Directory{
 		query:     q,
