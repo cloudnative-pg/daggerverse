@@ -14,13 +14,6 @@
   gitIgnoredAuthors: [
     'cnpg-bot@users.noreply.github.com',
   ],
-  ignorePaths: [
-    'docs/**',
-    'pkg/**/*.pb.go',
-  ],
-  postUpdateOptions: [
-    'gomodTidy',
-  ],
   semanticCommits: 'enabled',
   commitBodyTable: true,
   customManagers: [
