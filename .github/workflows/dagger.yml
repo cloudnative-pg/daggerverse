@@ -47,7 +47,7 @@ jobs:
           message: 'chore: regenerate Dagger files'
           commit: --signoff
 
-  generated-files:
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -61,5 +61,6 @@ jobs:
         with:
           version: ${{ env.DAGGER_VERSION }}
 
-      - name: Check that generated files are up to date
+      # Runs the tests of every module, and fails if generated files are stale.
+      - name: Run the checks
         run: dagger --progress plain check --generated=true

@@ -1,0 +1,30 @@
+"""
+End-to-end checks for protolint.
+"""
+type E2e {
+  let lint(proto: String!): String! {
+    protolint
+      .lint(source: directory.withNewFile("smoke.proto", proto), args: ["."])
+      .stdout
+  }
+
+  """
+  A valid file passes.
+  """
+  validCheck: Void @check {
+    lint("syntax = \"proto3\";\n\npackage smoke.v1;\n")
+    null
+  }
+
+  """
+  An invalid file fails.
+  """
+  invalidCheck: Void @check {
+    let message = {
+      lint("syntax = \"proto3\";\n\npackage smoke.v1;\n\nmessage bad_name {}\n")
+      ""
+    } rescue { err: Error! => err.message }
+    if (message.hasPrefix("exit code: 1") == false) { raise "expected a lint failure, got: " + message }
+    null
+  }
+}

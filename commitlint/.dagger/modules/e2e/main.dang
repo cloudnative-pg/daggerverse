@@ -1,0 +1,35 @@
+"""
+End-to-end checks for commitlint.
+"""
+type E2e {
+  # commitlint needs a Git repository.
+  let lint(message: String!): String! {
+    commitlint
+      .lint(
+        source: git("https://github.com/cloudnative-pg/daggerverse").commit("d2ecb755d438ce16859a7f13ba09278d68cb8ca8").tree
+          .withNewFile("message.txt", message),
+        args: ["--extends", "@commitlint/config-conventional", "--edit", "message.txt"],
+      )
+      .stdout
+  }
+
+  """
+  A conventional commit message passes.
+  """
+  validCheck: Void @check {
+    lint("feat: add a check\n")
+    null
+  }
+
+  """
+  Any other commit message fails.
+  """
+  invalidCheck: Void @check {
+    let message = {
+      lint("not a conventional message\n")
+      ""
+    } rescue { err: Error! => err.message }
+    if (message.hasPrefix("exit code: 1") == false) { raise "expected a lint failure, got: " + message }
+    null
+  }
+}

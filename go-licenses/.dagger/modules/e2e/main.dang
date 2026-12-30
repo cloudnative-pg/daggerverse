@@ -1,0 +1,21 @@
+"""
+End-to-end checks for go-licenses.
+"""
+type E2e {
+  """
+  The report lists the license of a dependency.
+  """
+  reportCheck: Void @check {
+    let report = goLicenses
+      .goLicenses(
+        source: directory
+          .withNewFile("go.mod", "module example.com/smoke\n\ngo 1.27\n\nrequire github.com/google/uuid v1.6.0\n")
+          .withNewFile("go.sum", "github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=\ngithub.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=\n")
+          .withNewFile("main.go", "package main\n\nimport \"github.com/google/uuid\"\n\nfunc main() { println(uuid.NewString()) }\n"),
+        args: ["report", "./...", "--ignore", "example.com/smoke"],
+      )
+      .stdout
+    if (report.contains("BSD-3-Clause") == false) { raise "license not reported: " + report }
+    null
+  }
+}

@@ -1,0 +1,21 @@
+"""
+End-to-end checks for controller-gen.
+"""
+type E2e {
+  """
+  DeepCopy methods are generated.
+  """
+  objectCheck: Void @check {
+    let generated = controllerGen
+      .controllerGen(
+        source: directory
+          .withNewFile("go.mod", "module example.com/smoke\n\ngo 1.27\n")
+          .withNewFile("api/v1/types.go", "// +kubebuilder:object:generate=true\npackage v1\n\n// SmokeSpec is a test type.\ntype SmokeSpec struct {\n\tNames []string\n}\n"),
+        args: ["object", "paths=./..."],
+      )
+      .file("api/v1/zz_generated.deepcopy.go")
+      .contents
+    if (generated.contains("func (in *SmokeSpec) DeepCopy()") == false) { raise "DeepCopy not generated: " + generated }
+    null
+  }
+}

@@ -30,3 +30,30 @@ is-module = true
 
 [sdks.go.scopes.uncommitted]
 is-module = true
+
+[modules.commitlint-checks]
+source = "./commitlint/.dagger/modules/e2e"
+
+[modules.controller-gen-checks]
+source = "./controller-gen/.dagger/modules/e2e"
+
+[modules.crd-ref-docs-checks]
+source = "./crd-ref-docs/.dagger/modules/e2e"
+
+[modules.go-licenses-checks]
+source = "./go-licenses/.dagger/modules/e2e"
+
+[modules.protoc-gen-doc-checks]
+source = "./protoc-gen-doc/.dagger/modules/e2e"
+
+[modules.protoc-gen-go-grpc-checks]
+source = "./protoc-gen-go-grpc/.dagger/modules/e2e"
+
+[modules.protolint-checks]
+source = "./protolint/.dagger/modules/e2e"
+
+[modules.spellcheck-checks]
+source = "./spellcheck/.dagger/modules/e2e"
+
+[modules.uncommitted-checks]
+source = "./uncommitted/.dagger/modules/e2e"

@@ -1,0 +1,34 @@
+"""
+End-to-end checks for spellcheck.
+"""
+type E2e {
+  let spell(text: String!): String! {
+    spellcheck
+      .spellcheck(
+        source: directory
+          .withNewFile("README.md", text)
+          .withNewFile(".spellcheck.yaml", "matrix:\n  - name: markdown\n    sources: ['*.md']\n    aspell:\n      lang: en\n    pipeline:\n      - pyspelling.filters.text:\n"),
+      )
+      .stdout
+  }
+
+  """
+  Correct text passes.
+  """
+  validCheck: Void @check {
+    spell("This text has no errors.\n")
+    null
+  }
+
+  """
+  A misspelled word fails.
+  """
+  invalidCheck: Void @check {
+    let message = {
+      spell("This text has a mispeled word.\n")
+      ""
+    } rescue { err: Error! => err.message }
+    if (message.hasPrefix("exit code: 1") == false) { raise "expected a spelling failure, got: " + message }
+    null
+  }
+}

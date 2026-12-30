@@ -1,0 +1,16 @@
+"""
+End-to-end checks for protoc-gen-doc.
+"""
+type E2e {
+  """
+  The documentation describes the messages.
+  """
+  generateCheck: Void @check {
+    let docs = protocGenDoc
+      .generate(protoDir: directory.withNewFile("smoke.proto", "syntax = \"proto3\";\n\npackage smoke.v1;\n\noption go_package = \"example.com/smoke/v1;smokev1\";\n\nservice Greeter {\n  rpc Greet(GreetRequest) returns (GreetRequest) {}\n}\n\n// GreetRequest is a test message.\nmessage GreetRequest {\n  string name = 1;\n}\n"))
+      .file("docs.md")
+      .contents
+    if (docs.contains("GreetRequest is a test message") == false) { raise "message not documented: " + docs }
+    null
+  }
+}
