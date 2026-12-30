@@ -81,6 +81,9 @@ type AddressGitRefOpts = core.AddressGitRefOpts
 // A conversation loop running as an addressable, long-lived entity within the session. The conversation itself remains observable at any time as an immutable LLM value.
 type Agent = core.Agent
 
+// AgentMessagesOpts contains options for Agent.Messages
+type AgentMessagesOpts = core.AgentMessagesOpts
+
 // AgentNotifyOpts contains options for Agent.Notify
 type AgentNotifyOpts = core.AgentNotifyOpts
 
@@ -92,6 +95,9 @@ type AgentSendOpts = core.AgentSendOpts
 
 // AgentStopOpts contains options for Agent.Stop
 type AgentStopOpts = core.AgentStopOpts
+
+// AgentTranscriptOpts contains options for Agent.Transcript
+type AgentTranscriptOpts = core.AgentTranscriptOpts
 
 // EXPERIMENTAL: Agent APIs are likely to change.
 //
@@ -106,6 +112,12 @@ type ArtifactURIOpts = core.ArtifactURIOpts
 
 // ArtifactValueOpts contains options for Artifact.Value
 type ArtifactValueOpts = core.ArtifactValueOpts
+
+// One affected or removed artifact from an artifact comparison.
+type ArtifactChange = core.ArtifactChange
+
+// The result of comparing two artifact selections.
+type ArtifactChanges = core.ArtifactChanges
 
 type ArtifactDimension = core.ArtifactDimension
 
@@ -626,11 +638,17 @@ type LLMArtifactsOpts = core.LLMArtifactsOpts
 // LLMLoopOpts contains options for LLM.Loop
 type LLMLoopOpts = core.LLMLoopOpts
 
+// LLMMessagesOpts contains options for LLM.Messages
+type LLMMessagesOpts = core.LLMMessagesOpts
+
 // LLMSpawnOpts contains options for LLM.Spawn
 type LLMSpawnOpts = core.LLMSpawnOpts
 
 // LLMStepOpts contains options for LLM.Step
 type LLMStepOpts = core.LLMStepOpts
+
+// LLMTranscriptOpts contains options for LLM.Transcript
+type LLMTranscriptOpts = core.LLMTranscriptOpts
 
 // LLMWithContentOpts contains options for LLM.WithContent
 type LLMWithContentOpts = core.LLMWithContentOpts
@@ -1043,6 +1061,9 @@ const (
 type AgentMessageDelivery = core.AgentMessageDelivery
 
 const (
+	// The passive message was not delivered: the agent had no turn in flight, or the turn ended before its next model step.
+	AgentMessageDeliveryExpired AgentMessageDelivery = core.AgentMessageDeliveryExpired
+
 	// The message is queued: the agent is paused or failed, and a resume will drain it.
 	AgentMessageDeliveryQueued AgentMessageDelivery = core.AgentMessageDeliveryQueued
 
@@ -1076,6 +1097,23 @@ const (
 
 	// Blocked on input from the user.
 	AgentStateWaitingInput AgentState = core.AgentStateWaitingInput
+)
+
+// How an artifact differs between two artifact selections.
+type ArtifactChangeKind = core.ArtifactChangeKind
+
+const (
+	// The baseline selection does not have the artifact.
+	ArtifactChangeKindAdded ArtifactChangeKind = core.ArtifactChangeKindAdded
+
+	// Something the artifact is made from differs from the baseline.
+	ArtifactChangeKindModified ArtifactChangeKind = core.ArtifactChangeKindModified
+
+	// Only the baseline selection has the artifact.
+	ArtifactChangeKindRemoved ArtifactChangeKind = core.ArtifactChangeKindRemoved
+
+	// The two could not be compared, so the artifact counts as affected.
+	ArtifactChangeKindUncomparable ArtifactChangeKind = core.ArtifactChangeKindUncomparable
 )
 
 type ArtifactDimensionKind = core.ArtifactDimensionKind
@@ -1147,11 +1185,11 @@ const (
 	ChangesetMergeConflictPreferTheirs ChangesetMergeConflict = core.ChangesetMergeConflictPreferTheirs
 )
 
-// Strategy to use when merging multiple changesets with git octopus merge.
+// Strategy to use when merging multiple changesets.
 type ChangesetsMergeConflict = core.ChangesetsMergeConflict
 
 const (
-	// Attempt the octopus merge and fail if git merge fails due to conflicts
+	// Attempt the merge and fail if git merge fails due to conflicts
 	ChangesetsMergeConflictFail ChangesetsMergeConflict = core.ChangesetsMergeConflictFail
 
 	// Fail before attempting merge if file-level conflicts are detected between any changesets
@@ -1350,6 +1388,9 @@ type LLMMessageRole = core.LLMMessageRole
 const (
 	// A reply from the model.
 	LLMMessageRoleAssistant LLMMessageRole = core.LLMMessageRoleAssistant
+
+	// A compaction boundary containing a handoff summary, not a user request.
+	LLMMessageRoleSummary LLMMessageRole = core.LLMMessageRoleSummary
 
 	// A system prompt.
 	LLMMessageRoleSystem LLMMessageRole = core.LLMMessageRoleSystem
