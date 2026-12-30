@@ -1,0 +1,28 @@
+"""
+End-to-end checks for uncommitted.
+"""
+type E2e {
+  let repo: Directory! {
+    git("https://github.com/cloudnative-pg/daggerverse").commit("d2ecb755d438ce16859a7f13ba09278d68cb8ca8").tree
+  }
+
+  """
+  A clean repository passes.
+  """
+  cleanCheck: Void @check {
+    uncommitted.checkUncommitted(source: repo)
+    null
+  }
+
+  """
+  A new file is reported.
+  """
+  dirtyCheck: Void @check {
+    let message = {
+      uncommitted.checkUncommitted(source: repo.withNewFile("new", "x"))
+      ""
+    } rescue { err: Error! => err.message }
+    if (message.contains("added: new") == false) { raise "new file not reported: " + message }
+    null
+  }
+}

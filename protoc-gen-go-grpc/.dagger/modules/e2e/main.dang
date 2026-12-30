@@ -1,0 +1,19 @@
+"""
+End-to-end checks for protoc-gen-go-grpc.
+"""
+type E2e {
+  """
+  Messages and gRPC services are generated.
+  """
+  runCheck: Void @check {
+    let out = protocGenGoGrpc.run(
+      source: directory.withNewFile("proto/smoke.proto", "syntax = \"proto3\";\n\npackage smoke.v1;\n\noption go_package = \"example.com/smoke/v1;smokev1\";\n\nservice Greeter {\n  rpc Greet(GreetRequest) returns (GreetRequest) {}\n}\n\n// GreetRequest is a test message.\nmessage GreetRequest {\n  string name = 1;\n}\n"),
+      protoPath: "proto",
+      goOpt: "module=example.com/smoke",
+      goGrpcOpt: "module=example.com/smoke",
+    )
+    if (out.file("v1/smoke.pb.go").contents.contains("type GreetRequest struct") == false) { raise "message not generated" }
+    if (out.file("v1/smoke_grpc.pb.go").contents.contains("type GreeterClient interface") == false) { raise "service not generated" }
+    null
+  }
+}

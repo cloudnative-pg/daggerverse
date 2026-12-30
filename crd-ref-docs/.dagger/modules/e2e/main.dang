@@ -1,0 +1,24 @@
+"""
+End-to-end checks for crd-ref-docs.
+"""
+type E2e {
+  """
+  The documentation describes the types.
+  """
+  generateCheck: Void @check {
+    let docs = crdRefDocs
+      .generate(
+        src: directory
+          .withNewFile("go.mod", "module example.com/smoke\n\ngo 1.27\n")
+          .withNewFile("config.yaml", "render:\n  kubernetesVersion: \"1.35\"\n")
+          .withNewFile("api/v1/types.go", "// Package v1 contains test types.\n// +kubebuilder:object:generate=true\n// +groupName=smoke.example.com\n// +versionName=v1\npackage v1\n\n// SmokeSpec is a test type.\ntype SmokeSpec struct {\n\t// Names is a test field.\n\tNames []string `json:\"names,omitempty\"`\n}\n\n// Smoke is a test resource.\n// +kubebuilder:object:root=true\ntype Smoke struct {\n\t// Spec is the specification.\n\tSpec SmokeSpec `json:\"spec,omitempty\"`\n}\n"),
+        sourcePath: "api",
+        configFile: "config.yaml",
+        outputPath: "docs.asciidoc",
+      )
+      .file("docs.asciidoc")
+      .contents
+    if (docs.contains("SmokeSpec is a test type") == false) { raise "type not documented: " + docs }
+    null
+  }
+}
