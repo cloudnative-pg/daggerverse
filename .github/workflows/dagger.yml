@@ -12,7 +12,7 @@ concurrency:
 
 env:
   # renovate: datasource=github-tags depName=dagger/dagger
-  DAGGER_VERSION: v1.0.0
+  DAGGER_VERSION: v1.0.1
 
 jobs:
   # Dagger loads the committed generated files, so a version bump in a
